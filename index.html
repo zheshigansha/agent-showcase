@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>素材收集员 · Agent 展示页</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --bg-card: #161b22;
+            --bg-code: #1c2128;
+            --border: #30363d;
+            --text: #e6edf3;
+            --text-dim: #8b949e;
+            --accent: #58a6ff;
+            --accent-bg: rgba(88, 166, 255, 0.1);
+            --green: #3fb950;
+            --red: #f85149;
+            --yellow: #d29922;
+            --orange: #db6d28;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+        /* Nav */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(13, 17, 23, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 56px;
+        }
+        nav .logo { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+        nav .logo .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+        nav ul { display: flex; gap: 28px; list-style: none; }
+        nav ul li a {
+            color: var(--text-dim); text-decoration: none; font-size: 14px;
+            transition: color 0.2s;
+        }
+        nav ul li a:hover { color: var(--text); }
+        @media (max-width: 768px) { nav ul { display: none; } }
+
+        /* Hero */
+        .hero {
+            padding: 120px 24px 60px;
+            max-width: 900px; margin: 0 auto;
+            text-align: center;
+        }
+        .hero .badge {
+            display: inline-block; padding: 4px 12px;
+            background: var(--accent-bg); color: var(--accent);
+            border: 1px solid rgba(88, 166, 255, 0.3);
+            border-radius: 20px; font-size: 13px; font-weight: 500;
+            margin-bottom: 24px;
+        }
+        .hero h1 { font-size: 42px; font-weight: 800; margin-bottom: 16px; letter-spacing: -0.5px; }
+        .hero .subtitle { font-size: 18px; color: var(--text-dim); max-width: 600px; margin: 0 auto 32px; }
+        .hero .stats { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; }
+        .hero .stats .stat { text-align: center; }
+        .hero .stats .stat .num { font-size: 28px; font-weight: 700; color: var(--accent); }
+        .hero .stats .stat .label { font-size: 13px; color: var(--text-dim); }
+
+        /* Sections */
+        section {
+            max-width: 900px; margin: 0 auto;
+            padding: 48px 24px;
+            border-top: 1px solid var(--border);
+        }
+        section h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+        section h2 .num { color: var(--text-dim); font-weight: 400; margin-right: 8px; }
+        section .desc { color: var(--text-dim); margin-bottom: 32px; font-size: 15px; }
+        section h3 { font-size: 18px; font-weight: 600; margin: 32px 0 12px; }
+
+        /* Cards */
+        .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 768px) { .card-grid { grid-template-columns: 1fr; } }
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 8px; padding: 20px;
+        }
+        .card .icon { font-size: 24px; margin-bottom: 8px; }
+        .card h4 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+        .card p { font-size: 14px; color: var(--text-dim); }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+        th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+        th { color: var(--text-dim); font-weight: 500; font-size: 13px; }
+        td { color: var(--text); }
+        tr:hover { background: rgba(255,255,255,0.02); }
+
+        /* Code */
+        .code-block {
+            background: var(--bg-code); border: 1px solid var(--border);
+            border-radius: 8px; padding: 16px; overflow-x: auto;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 13px; line-height: 1.6;
+            margin: 16px 0;
+        }
+        .code-block .lang { color: var(--text-dim); font-size: 12px; margin-bottom: 8px; }
+        .code-block pre { white-space: pre-wrap; word-break: break-all; }
+        .yaml-key { color: var(--accent); }
+        .yaml-val { color: #7ee787; }
+        .yaml-comment { color: var(--text-dim); }
+
+        /* Flow */
+        .flow { display: flex; flex-direction: column; gap: 0; }
+        .flow-step {
+            display: flex; gap: 16px; padding: 16px 0;
+            border-left: 2px solid var(--border); padding-left: 24px;
+            position: relative;
+        }
+        .flow-step::before {
+            content: ''; width: 12px; height: 12px; border-radius: 50%;
+            background: var(--accent); position: absolute; left: -7px; top: 22px;
+        }
+        .flow-step .step-num { font-size: 13px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+        .flow-step .step-content h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .flow-step .step-content p { font-size: 14px; color: var(--text-dim); }
+
+        /* Badges */
+        .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        .tag {
+            display: inline-block; padding: 3px 10px; border-radius: 4px;
+            font-size: 12px; font-weight: 500;
+        }
+        .tag-green { background: rgba(63, 185, 80, 0.15); color: var(--green); }
+        .tag-red { background: rgba(248, 81, 73, 0.15); color: var(--red); }
+        .tag-yellow { background: rgba(210, 153, 34, 0.15); color: var(--yellow); }
+        .tag-blue { background: var(--accent-bg); color: var(--accent); }
+        .tag-orange { background: rgba(219, 109, 40, 0.15); color: var(--orange); }
+
+        /* Callout */
+        .callout {
+            background: var(--bg-card); border-left: 3px solid var(--accent);
+            border-radius: 0 8px 8px 0; padding: 16px 20px; margin: 16px 0;
+        }
+        .callout.warning { border-left-color: var(--yellow); }
+        .callout.danger { border-left-color: var(--red); }
+        .callout .title { font-weight: 600; margin-bottom: 4px; font-size: 14px; }
+        .callout p { font-size: 14px; color: var(--text-dim); }
+
+        /* Timeline */
+        .timeline { display: flex; gap: 0; margin: 24px 0; overflow-x: auto; }
+        .timeline-item { flex: 1; min-width: 120px; text-align: center; position: relative; }
+        .timeline-item::after {
+            content: '→'; position: absolute; right: -8px; top: 16px;
+            color: var(--text-dim);
+        }
+        .timeline-item:last-child::after { display: none; }
+        .timeline-item .time { font-size: 12px; color: var(--text-dim); margin-bottom: 4px; }
+        .timeline-item .box {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 8px; padding: 12px; font-size: 13px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center; padding: 32px 24px;
+            border-top: 1px solid var(--border);
+            color: var(--text-dim); font-size: 13px;
+        }
+        footer a { color: var(--accent); text-decoration: none; }
+
+        /* Anchor scroll */
+        html { scroll-behavior: smooth; }
+        section { scroll-margin-top: 70px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo"><span class="dot"></span> 素材收集员</div>
+    <ul>
+        <li><a href="#what">是什么</a></li>
+        <li><a href="#how">怎么工作</a></li>
+        <li><a href="#io">输入输出</a></li>
+        <li><a href="#compliance">合规规范</a></li>
+        <li><a href="#boundary">能力边界</a></li>
+        <li><a href="#deploy">如何部署</a></li>
+    </ul>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+    <span class="badge">Hermes Agent · v1.1 · 2026-08-19</span>
+    <h1>素材收集员</h1>
+    <p class="subtitle">把私域社群聊天记录自动转化为两层结构化素材库——分析层忠实记录 + 合规层脱敏卡片，全流程无人值守。</p>
+    <div class="stats">
+        <div class="stat"><div class="num">1,575</div><div class="label">分析层原始记录</div></div>
+        <div class="stat"><div class="num">184</div><div class="label">A类个人体感卡片</div></div>
+        <div class="stat"><div class="num">394</div><div class="label">B类知识科普卡片</div></div>
+        <div class="stat"><div class="num">55</div><div class="label">唯一人物代号</div></div>
+        <div class="stat"><div class="num">6-8×</div><div class="label">提效倍数</div></div>
+    </div>
+</div>
+
+<!-- 1. What -->
+<section id="what">
+    <h2><span class="num">01</span>它是什么</h2>
+    <p class="desc">一个运行在 Windows 本机的 AI Agent，通过飞书 Bot 接收微信群聊天记录，自动完成筛选、分类、脱敏、合规审查、建卡、归档全流程。</p>
+
+    <div class="card-grid">
+        <div class="card">
+            <div class="icon">📥</div>
+            <h4>输入</h4>
+            <p>带发言人名称的纯文本聊天记录，每次约 50-100 条，从微信群复制粘贴到飞书私聊</p>
+        </div>
+        <div class="card">
+            <div class="icon">📤</div>
+            <h4>输出</h4>
+            <p>分析层 verbatim 记录 + 合规层脱敏代号化 A/B 类卡片 + 飞书私聊摘要回复</p>
+        </div>
+        <div class="card">
+            <div class="icon">⚡</div>
+            <h4>处理时间</h4>
+            <p>约 15-25 分钟/批（含 LLM 推理），人工仅需复制粘贴一次</p>
+        </div>
+        <div class="card">
+            <div class="icon">🛡️</div>
+            <h4>合规引擎</h4>
+            <p>八类红线 · 五档分级 · GREY 四问 · 两个防护闸，Agent 独立完成判定</p>
+        </div>
+    </div>
+
+    <h3>省了多少人工</h3>
+    <table>
+        <thead>
+            <tr><th>环节</th><th>之前（纯人工）</th><th>现在（Agent 自动）</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>通读筛选</td><td>逐条看 50-100 条，手动标记</td><td>自动逐条判断，排除闲聊</td></tr>
+            <tr><td>A/B 分类</td><td>人工判断体感还是知识</td><td>第一人称→A类留原话；普遍→B类写总结</td></tr>
+            <tr><td>写入分析层</td><td>复制粘贴到对应笔记，容易漏写</td><td>加性写入：07 + 03/04/01/05/02/06 同步</td></tr>
+            <tr><td>脱敏代号化</td><td>手动替换真名、删品牌名/手机号</td><td>查映射表自动替换 + 跑生成器输出卡片</td></tr>
+            <tr><td>合规审查</td><td>凭经验判断话术风险</td><td>八类红线 + GREY 四问自动判定</td></tr>
+            <tr><td>去重</td><td>翻旧卡片手动比对</td><td>按"人+事件"维度自动比对</td></tr>
+            <tr><td>摘要汇报</td><td>手写总结发团队</td><td>飞书私聊自动回复摘要</td></tr>
+        </tbody>
+    </table>
+    <div class="callout">
+        <div class="title">📊 量化提效</div>
+        <p>处理一批 50-100 条群消息：人工约 2-3 小时 → Agent 约 15-25 分钟，提效约 6-8 倍。</p>
+    </div>
+</section>
+
+<!-- 2. How -->
+<section id="how">
+    <h2><span class="num">02</span>怎么工作</h2>
+    <p class="desc">九步流水线 A1-A9，从收到聊天记录到输出摘要，全流程无人值守。</p>
+
+    <div class="flow">
+        <div class="flow-step">
+            <div class="step-num">A1</div>
+            <div class="step-content">
+                <h4>通读筛选</h4>
+                <p>逐条判断价值：养生/产品/体验 → 保留；纯闲聊 → 排除；混合 → 只提取有价值的句子</p>
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-num">A2</div>
+            <div class="step-content">
+                <h4>A/B 分类</h4>
+                <p>第一人称体感（"我喝了感觉…"）→ A类，保留原话 raw_quote；普遍知识（"大家通常…"）→ B类，写成总结 evidence</p>
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-num">A3</div>
+            <div class="step-content">
+                <h4>写入分析层</h4>
+                <p>加性写入：07 原始记录永远写（verbatim 兜底），同时按判断树写入 03 见证库 / 04 科普库 / 01 群画像 / 05 红线汇总 / 02 产品话术 / 06 运营机会</p>
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-num">A4</div>
+            <div class="step-content">
+                <h4>代号化</h4>
+                <p>查代号映射表（69条映射、55个唯一代号），已有沿用、新角色分配字母+身份标注，代号永久不改</p>
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-num">A5</div>
+            <div class="step-content">
+                <h4>生成合规层卡片</h4>
+                <p>前置：grep 分析层检查未映射真名（写入前拦截）。然后执行脱敏+代号化，按规范 v1.4 frontmatter 生成 A/B 类卡片</p>
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-num">A6</div>
+            <div class="step-content">
+                <h4>合规检查</h4>
+                <p>八类红线扫描 → 五档分级 → GREY 四问 → 两个防护闸。红线命中则整条排除，两档之间取更严格</p>
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-num">A7</div>
+            <div class="step-content">
+                <h4>去重</h4>
+                <p>比内容不比人名：同人同事件 → 更新已有卡；不同人同效果 → 各自独立成卡</p>
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-num">A8</div>
+            <div class="step-content">
+                <h4>写入文件 + 回读验证</h4>
+                <p>追加到合规层月份文件（A前B后按时间排）。写后回读每个文件前5行贴日志，列出新增卡片编号区间</p>
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-num">A9</div>
+            <div class="step-content">
+                <h4>摘要回复</h4>
+                <p>飞书私聊回复：A/B类数量、可用素材、风险排除、卡片编号区间、关键文件路径、发送回执 message_id</p>
+            </div>
+        </div>
+    </div>
+
+    <h3>技术栈</h3>
+    <table>
+        <thead><tr><th>组件</th><th>版本</th><th>职责</th></tr></thead>
+        <tbody>
+            <tr><td>Hermes Agent</td><td>v0.19.0 (Python 3.11)</td><td>Agent 运行时，管理 Profile/技能/gateway</td></tr>
+            <tr><td>飞书 Bot（猪猪）</td><td>lark-oapi SDK v1.7.2</td><td>websocket 长连接收发消息</td></tr>
+            <tr><td>LLM</td><td>MiniMax-M3</td><td>语言理解：筛选/分类/合规/摘要</td></tr>
+            <tr><td>gen_compliant_layer.py</td><td>v1.3</td><td>脱敏+编号+输出合规层卡片</td></tr>
+            <tr><td>Windows 计划任务</td><td>—</td><td>开机自启 gateway</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- 3. IO -->
+<section id="io">
+    <h2><span class="num">03</span>输入输出示例</h2>
+    <p class="desc">以下为真实运行数据（2026-08-18 批次），展示从输入到两层输出的完整链路。</p>
+
+    <h3>输入（飞书私聊发送）</h3>
+    <div class="code-block">
+        <div class="lang">纯文本聊天记录</div>
+<pre>淡雅如兰：含红参片几天了，感觉气上来了
+孙微：体质已经在改变了，慢慢就会瘦了
+郝临：@孙微 太多案例了，我打包PPT发你邮箱
+阿微：降压药还能停吗
+...</pre>
+    </div>
+
+    <h3>分析层输出（07 原始记录 · verbatim 保留真名）</h3>
+    <div class="code-block">
+        <div class="lang">07-群内表述原始记录.md（节选）</div>
+<pre>#1564 淡雅如兰：含红参片几天了，感觉气上来了
+#1566 阿微：降压药还能停吗
+#1567 郝临：喝完某产品促进循环和代谢，血脂降下来之后血压就会降下来
+...</pre>
+    </div>
+
+    <h3>合规层 A 类卡片（cases · 脱敏代号化）</h3>
+    <div class="code-block">
+        <div class="lang">2026-07-cases.md（节选）</div>
+<pre><span class="yaml-key">material_id</span>: <span class="yaml-val">CASE-20260818-021</span>
+<span class="yaml-key">collect_date</span>: <span class="yaml-val">2026-08-18</span>
+<span class="yaml-key">source_type</span>: <span class="yaml-val">群友案例</span>
+<span class="yaml-key">person_code</span>: <span class="yaml-val">"群友A"</span>
+<span class="yaml-key">physique</span>: <span class="yaml-val">"代谢/体态"</span>
+<span class="yaml-key">reaction_type</span>: <span class="yaml-val">"正向反应"</span>
+<span class="yaml-key">raw_quote</span>: <span class="yaml-val">"我胖"</span>
+<span class="yaml-key">compliance_tag</span>: <span class="yaml-val">个人样本·非功效证据</span>
+---
+<span class="yaml-comment">reaction_detail: A类·群友A自述肥胖（关联原始#1572；中性自述）</span></pre>
+    </div>
+
+    <h3>合规层 B 类卡片（knowledge · 去品牌去真名）</h3>
+    <div class="code-block">
+        <div class="lang">2026-07-knowledge.md（节选）</div>
+<pre><span class="yaml-key">material_id</span>: <span class="yaml-val">KNOW-20260818-032</span>
+<span class="yaml-key">collect_date</span>: <span class="yaml-val">2026-08-18</span>
+<span class="yaml-key">source_type</span>: <span class="yaml-val">厂家专业人士分享</span>
+<span class="yaml-key">topic</span>: <span class="yaml-val">"成分科普"</span>
+<span class="yaml-key">key_point</span>: <span class="yaml-val">"群友M(经销商)·减脂正面表述+打通排瘀闭环；触发红线6+红线2；禁对外"</span>
+<span class="yaml-key">use_for</span>: <span class="yaml-val">"内部参考(禁对外)"</span>
+<span class="yaml-key">compliance_tag</span>: <span class="yaml-val">食品级·非疗效宣称</span></pre>
+    </div>
+
+    <h3>飞书摘要回复</h3>
+    <div class="code-block">
+        <div class="lang">飞书私聊消息</div>
+<pre>📋 今日处理完成
+
+📊 处理统计：
+- 原始消息：29 条
+- 有效素材：19 条（排除闲聊 10 条）
+- A类卡片：3 张 | B类卡片：6 张
+
+✅ 可用于写笔记：
+- 淡雅如兰"含红参片+气上来了"个人体验
+- 小龙女"倒在一起喝+水温控制"实践
+
+🔴 有风险已排除：
+- 孙微"体质在改变会瘦"→ 减脂正面表述（红线6）
+- 郝临"打包PPT发邮箱"→ 动作链=案例库外发（🔴🔴🔴）
+
+📋 新增卡片编号：
+- CASE-20260818-001~003
+- KNOW-20260818-001~006
+
+📁 关键文件：
+- 分析层：07-群内表述原始记录184条.md
+- 合规层A类：2026-07-cases.md
+- 合规层B类：2026-07-knowledge.md</pre>
+    </div>
+</section>
+
+<!-- 4. Compliance -->
+<section id="compliance">
+    <h2><span class="num">04</span>合规规范</h2>
+    <p class="desc">Agent 独立完成合规判定，用户不介入。以下为合规引擎的核心规则。</p>
+
+    <h3>八类红线</h3>
+    <table>
+        <thead><tr><th>#</th><th>红线类型</th><th>典型触发词</th><th>命中处理</th></tr></thead>
+        <tbody>
+            <tr><td>1</td><td>禁用品牌词</td><td>官方、严选、参元、益盛</td><td><span class="tag tag-red">整条排除</span></td></tr>
+            <tr><td>2</td><td>疗效宣称</td><td>治疗、治愈、治好、降三高、预防疾病</td><td><span class="tag tag-red">整条排除</span></td></tr>
+            <tr><td>3</td><td>古籍功效原文</td><td>轻身、延年、延年益寿</td><td><span class="tag tag-red">整条排除</span></td></tr>
+            <tr><td>4</td><td>寿命承诺</td><td>活到XX岁、延寿</td><td><span class="tag tag-red">整条排除</span></td></tr>
+            <tr><td>5</td><td>瞑眩/好转反应</td><td>排毒反应、调整反应、初期不适是正常的</td><td><span class="tag tag-red">整条排除</span></td></tr>
+            <tr><td>6</td><td>减脂减肥正面表述</td><td>瘦了、减脂、体重下降、身材变化</td><td><span class="tag tag-red">整条排除</span></td></tr>
+            <tr><td>7</td><td>全人群功效营销</td><td>所有人都能见效、无禁忌、适合所有人</td><td><span class="tag tag-red">整条排除</span></td></tr>
+            <tr><td>8</td><td>红线人物</td><td>特定高敏人物（代号列表）</td><td><span class="tag tag-red">整条排除</span></td></tr>
+        </tbody>
+    </table>
+
+    <h3>五档风险分级</h3>
+    <div class="badge-row">
+        <span class="tag tag-green">✅ 可直接选用</span>
+        <span class="tag tag-yellow">🟡 需收口</span>
+        <span class="tag tag-orange">谨慎·内部参考</span>
+        <span class="tag tag-red">🔴 高危·禁对外</span>
+        <span class="tag tag-red">🔴🔴🔴 极高危·封存</span>
+    </div>
+    <p style="font-size:14px;color:var(--text-dim);margin-top:8px">两档之间取更严格；无法确定默认"谨慎"档。</p>
+
+    <h3>GREY 四问（灰区判定流程）</h3>
+    <table>
+        <thead><tr><th>序号</th><th>问题</th><th>判断方向</th></tr></thead>
+        <tbody>
+            <tr><td>Q1</td><td>谁在说？</td><td>第一人称体感 → 倾向放行；第三人称/官方 → 倾向红线</td></tr>
+            <tr><td>Q2</td><td>点名疾病/症状作"被解决对象"了吗？</td><td>是 → 疗效宣称红线</td></tr>
+            <tr><td>Q3</td><td>无差别普适承诺了吗？</td><td>是 → 全人群营销红线</td></tr>
+            <tr><td>Q4</td><td>典籍客观引用还是产品功效背书？</td><td>后者 → 古籍功效红线</td></tr>
+        </tbody>
+    </table>
+
+    <h3>两个防护闸</h3>
+    <div class="card-grid">
+        <div class="card">
+            <h4>🟢 防过度排除</h4>
+            <p>第一人称 + 无病名 + 无承诺 + 不解读机制 → 一律放行</p>
+        </div>
+        <div class="card">
+            <h4>🔴 防漏排</h4>
+            <p>"产品能…/所有人适用"无论多口语都按红线处理</p>
+        </div>
+    </div>
+
+    <h3>灰区实例</h3>
+    <table>
+        <thead><tr><th>表述</th><th>判定</th><th>理由</th></tr></thead>
+        <tbody>
+            <tr><td>"我喝了之后精神好多了"</td><td><span class="tag tag-green">✅ 可通过</span></td><td>A类个人体感，标非功效证据</td></tr>
+            <tr><td>"老人说这个补气的"</td><td><span class="tag tag-yellow">🟡 可通过</span></td><td>民间俗语，"补气"非禁用词</td></tr>
+            <tr><td>"所有人都能见效"</td><td><span class="tag tag-red">🔴🔴 红线</span></td><td>全人群营销</td></tr>
+            <tr><td>"降压药还能停吗"</td><td><span class="tag tag-red">🔴🔴🔴 封存</span></td><td>用药安全·一号红线</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- 5. Boundary -->
+<section id="boundary">
+    <h2><span class="num">05</span>能力边界</h2>
+    <p class="desc">明确做什么、不做什么，以及需要人工介入的场景。</p>
+
+    <h3>✅ 它能做的事</h3>
+    <div class="card-grid">
+        <div class="card"><h4>自动筛选分类</h4><p>从 50-100 条群消息中提取有价值素材，自动 A/B 分类</p></div>
+        <div class="card"><h4>两层架构写入</h4><p>分析层 verbatim 保留 + 合规层脱敏代号化卡片</p></div>
+        <div class="card"><h4>合规判定</h4><p>八类红线 + GREY 四问 + 动作链识别，Agent 独立完成</p></div>
+        <div class="card"><h4>代号管理</h4><p>69条映射、55个代号，新角色自动分配+永久沿用</p></div>
+        <div class="card"><h4>去重</h4><p>按"人+事件"维度比对，避免重复建卡</p></div>
+        <div class="card"><h4>飞书摘要</h4><p>处理完自动回复数量/可用/风险/编号/路径</p></div>
+    </div>
+
+    <h3>❌ 它不做的事</h3>
+    <table>
+        <thead><tr><th>边界</th><th>说明</th></tr></thead>
+        <tbody>
+            <tr><td>不处理图片/视频</td><td>只处理文本，图片/视频只记路径（如"#1561 孙微发图，未OCR"）</td></tr>
+            <tr><td>不自动发布内容</td><td>只产出素材卡片，不发布到小红书或任何平台</td></tr>
+            <tr><td>不触发选题写稿</td><td>选题撰稿是独立链路（另一个 Bot 负责），不跨链路</td></tr>
+            <tr><td>不修改分析层历史</td><td>分析层只追加新内容，不改旧记录</td></tr>
+            <tr><td>不替代医疗建议</td><td>用药/停药问题标记🔴🔴🔴封存，不提供替代建议</td></tr>
+        </tbody>
+    </table>
+
+    <h3>需要人工介入的场景</h3>
+    <div class="callout warning">
+        <div class="title">⚠️ 输入格式异常</div>
+        <p>发送内容不是聊天记录格式 → Agent 回复"未识别为聊天记录"，需人工确认格式后重新发送</p>
+    </div>
+    <div class="callout warning">
+        <div class="title">⚠️ 新人物无法自动分配代号</div>
+        <p>极少数情况下名字无法取字母 → Agent 在摘要标注，人工分配后下次自动沿用</p>
+    </div>
+    <div class="callout warning">
+        <div class="title">⚠️ 飞书 Bot 离线</div>
+        <p>机器关机或 gateway 停止 → 人工重启机器或运行 <code>hermes gateway run</code></p>
+    </div>
+    <div class="callout">
+        <div class="title">✅ 正常运行时无需人工介入</div>
+        <p>A/B分类、合规判断、代号分配、去重均由 Agent 独立完成，用户以 AI 评判为准。</p>
+    </div>
+</section>
+
+<!-- 6. Deploy -->
+<section id="deploy">
+    <h2><span class="num">06</span>如何部署</h2>
+    <p class="desc">一个陌生人照以下步骤可以复现这个 Agent。</p>
+
+    <h3>前置条件</h3>
+    <ul style="margin: 12px 0 12px 20px; font-size: 14px; color: var(--text-dim);">
+        <li>一台 Windows 机器（需保持开机，计划任务自启 gateway）</li>
+        <li>Python 3.11+</li>
+        <li>飞书企业自建应用（开启"机器人"能力，websocket 模式，无需公网 IP）</li>
+        <li>飞书权限：<code>im:message</code>（收发消息）、<code>bitable:app</code>（多维表格，可选）</li>
+    </ul>
+
+    <h3>安装命令</h3>
+    <div class="code-block">
+        <div class="lang">bash</div>
+<pre># 1. 安装 Hermes
+pip install hermes-agent
+
+# 2. 初始化
+hermes init
+
+# 3. 创建 profile
+hermes profile create sucai
+
+# 4. 配置飞书（编辑 profiles/sucai/.env）
+#    填入 App ID / App Secret / websocket 模式
+
+# 5. 写入 SOUL.md（Agent 岗位定义）
+#    把 04-Profile.md 内容写入 profiles/sucai/SOUL.md
+
+# 6. 安装生成器技能
+#    把 compliant-layer-generator 技能目录复制到 profiles/sucai/skills/
+
+# 7. 启动 gateway
+hermes profile use sucai
+hermes gateway run
+
+# 8. 开机自启
+hermes gateway install</pre>
+    </div>
+
+    <h3>使用流程</h3>
+    <div class="timeline">
+        <div class="timeline-item">
+            <div class="time">Step 1</div>
+            <div class="box">📋 从社群复制聊天记录</div>
+        </div>
+        <div class="timeline-item">
+            <div class="time">Step 2</div>
+            <div class="box">💬 飞书私聊粘贴发送</div>
+        </div>
+        <div class="timeline-item">
+            <div class="time">Step 3</div>
+            <div class="box">🤖 Agent 自动处理 15-25 分钟</div>
+        </div>
+        <div class="timeline-item">
+            <div class="time">Step 4</div>
+            <div class="box">📩 收到飞书摘要回复</div>
+        </div>
+        <div class="timeline-item">
+            <div class="time">Step 5</div>
+            <div class="box">📁 查看合规层卡片文件</div>
+        </div>
+    </div>
+
+    <h3>知识库目录结构</h3>
+    <div class="code-block">
+        <div class="lang">目录结构</div>
+<pre>知识库/
+├── 我的宝藏/
+│   └── 人参知识库/                  ← 分析层
+│       ├── 01-群画像.md              ← 含代号映射表
+│       ├── 03-客户见证库.md           ← A类素材归宿
+│       ├── 04-科普话术库.md           ← B类素材归宿
+│       ├── 05-红线汇总.md             ← 合规底稿
+│       └── 07-群内表述原始记录.md      ← verbatim 兜底
+└── 07_群素材沉淀/                    ← 合规层
+    ├── cases/YYYY-MM-cases.md        ← A类卡片
+    ├── knowledge/YYYY-MM-knowledge.md ← B类卡片
+    └── 群素材收集规范_v1.0.md          ← 规范文档</pre>
+    </div>
+</section>
+
+<!-- 7. Self-check -->
+<section id="selfcheck">
+    <h2><span class="num">07</span>自检机制</h2>
+    <p class="desc">Agent 完成流程后自动执行 C1-C18 自检 + E1-E13 对抗式自检，不通过则当场修正。</p>
+
+    <h3>C1-C18 流程自检</h3>
+    <table>
+        <thead><tr><th>编号</th><th>检查项</th><th>通过标准</th></tr></thead>
+        <tbody>
+            <tr><td>C1</td><td>分析层07是否已写入</td><td>有本次 verbatim 记录</td></tr>
+            <tr><td>C2</td><td>主题笔记是否按判断树写入</td><td>该写的都写了</td></tr>
+            <tr><td>C3</td><td>合规层是否真名泄露</td><td>零真名/手机号/品牌名</td></tr>
+            <tr><td>C4</td><td>代号与分析层是否一致</td><td>完全一致</td></tr>
+            <tr><td>C5</td><td>A类是否有 raw_quote</td><td>全部包含</td></tr>
+            <tr><td>C6</td><td>B类 evidence 是否非原话</td><td>全部为总结表述</td></tr>
+            <tr><td>C7</td><td>硬必填字段是否完整</td><td>compliance_tag + person_code/topic</td></tr>
+            <tr><td>C8</td><td>格式固定字段是否正确</td><td>material_id / collect_date / source_type</td></tr>
+            <tr><td>C9</td><td>禁用词是否清零</td><td>零禁用词命中</td></tr>
+            <tr><td>C10</td><td>灰区是否按 GREY 四问判断</td><td>有判断依据</td></tr>
+            <tr><td>C11</td><td>material_id 是否重复</td><td>零重复</td></tr>
+            <tr><td>C12</td><td>排列顺序是否正确</td><td>时间先后，A前B后</td></tr>
+            <tr><td>C13</td><td>无素材时是否有占位标记</td><td>有占位标记</td></tr>
+            <tr><td>C14</td><td>摘要是否已发送</td><td>已回复</td></tr>
+            <tr><td>C15</td><td>写入后是否回读验证</td><td>每个文件都有回读记录</td></tr>
+            <tr><td>C16</td><td>卡片编号区间是否列出</td><td>区间已列出</td></tr>
+            <tr><td>C17</td><td>摘要是否附关键文件路径</td><td>路径已附</td></tr>
+            <tr><td>C18</td><td>发送回执是否贴出</td><td>message_id 已贴</td></tr>
+        </tbody>
+    </table>
+
+    <h3>E1-E13 对抗式自检（发摘要前最后关卡）</h3>
+    <div class="callout danger">
+        <div class="title">🔴 强制规则</div>
+        <p>E1 → E13 全部 ✅ 才允许写飞书摘要。任一项 ❌，先修正再发——不"先发摘要再补"。</p>
+    </div>
+    <p style="font-size:14px;color:var(--text-dim);">E1-E9 覆盖数字核对/真名残留/生成器验证/动作链识别/跨段引用一致性等；E10-E13 覆盖写后回读/卡片编号/文件路径/发送回执。</p>
+</section>
+
+<footer>
+    <p>素材收集员 Agent · Profile v1.1 · 2026-08-19<br>
+    Hermes v0.19.0 · MiniMax-M3 · 飞书 Bot websocket<br>
+    <a href="#what">回到顶部</a></p>
+</footer>
+
+</body>
+</html>
